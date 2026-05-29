@@ -11,6 +11,12 @@ public class EnemyEntity : MonoBehaviour
     public event EventHandler OnTakeHit;
     public event EventHandler OnDeath;
 
+    public event EventHandler<OnHPChangedArgs> OnHPChanged;
+    public class OnHPChangedArgs : EventArgs
+    {
+        public float NormalizedHP;
+    }
+
     private int _currentHealth;
 
     private PolygonCollider2D _polygonCollider2D;
@@ -29,7 +35,6 @@ public class EnemyEntity : MonoBehaviour
         _currentHealth = _enemySO.enemyHealth;
     }
 
-    // ДОБАВЛЕНО: обработка столкновения коллайдера врага с игроком
     private void OnTriggerStay2D(Collider2D collision)
     {
         if (collision.transform.TryGetComponent(out PlayerEntity player))
@@ -42,6 +47,12 @@ public class EnemyEntity : MonoBehaviour
     {
         _currentHealth -= damage;
         OnTakeHit?.Invoke(this, EventArgs.Empty);
+
+        OnHPChanged?.Invoke(this, new OnHPChangedArgs
+        {
+            NormalizedHP = Mathf.Clamp01((float)_currentHealth / _enemySO.enemyHealth)
+        });
+
         DetectDeath();
     }
 

@@ -7,6 +7,12 @@ public class PlayerEntity : MonoBehaviour
     public event EventHandler OnFlashBlink;
     public event EventHandler OnPlayerDeath;
 
+    public event EventHandler<OnHPChangedArgs> OnHPChanged;
+    public class OnHPChangedArgs : EventArgs
+    {
+        public float NormalizedHP;
+    }
+
     [SerializeField] private int _maxHP = 5;
     [SerializeField] private float _damageRecoveryTime = 0.5f;
 
@@ -31,6 +37,11 @@ public class PlayerEntity : MonoBehaviour
         Debug.Log("Player HP: " + _currentHP);
 
         OnFlashBlink?.Invoke(this, EventArgs.Empty);
+
+        OnHPChanged?.Invoke(this, new OnHPChangedArgs
+        {
+            NormalizedHP = Mathf.Clamp01((float)_currentHP / _maxHP)
+        });
 
         _canTakeDamage = false;
         StartCoroutine(DamageRecoveryRoutine());
